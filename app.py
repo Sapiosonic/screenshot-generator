@@ -1,6 +1,9 @@
-from flask import Flask, render_template, requests
+from flask import Flask, render_template, request
 import requests
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__)
 API_KEY = os.getenv("SCREENSHOTBASE_API_KEY")
@@ -13,12 +16,12 @@ def home():
     if request.method == 'POST':
         target_url = request.form.get('url')
 
-        params = {"url", target_url}
-        headers = {"apikey", API_KEY}
+        params = {"url": target_url}
+        headers = {"apikey": API_KEY}
 
         try:
             # Send GET request to ScreenshotBase API
-            response = request.get(SCREENSHOTBASE_BASE_ENDPOINT, params=params, headers=headers, timeout=30)
+            response = requests.get(SCREENSHOTBASE_BASE_ENDPOINT, params=params, headers=headers, timeout=30)
             response.raise_for_status()
 
             # Save the returned image
@@ -27,10 +30,11 @@ def home():
                 f.write(response.content)
 
             screenshot_url = image_path
-        except requests.exceptions.RequestException as e:
-            print(f"Error capturing  screenshot: {e}")
 
-    return render_template('index.html', url=url)
+        except requests.exceptions.RequestException as e:
+            print(f"Error capturing screenshot: {e}")
+
+    return render_template('index.html', screenshot=screenshot_url)
 
 if __name__ == '__main__':
     app.run(debug=True)
