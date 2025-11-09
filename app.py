@@ -9,14 +9,21 @@ app = Flask(__name__)
 API_KEY = os.getenv("SCREENSHOTBASE_API_KEY")
 SCREENSHOTBASE_BASE_ENDPOINT = "https://api.screenshotbase.com/v1/take"
 
+
 @app.route('/', methods=['GET', 'POST'])
 def home():
     screenshot_url = None
 
     if request.method == 'POST':
         target_url = request.form.get('url')
+        format_ = request.form.get('format', 'png')
+        full_page = request.form.get('full_page') == 'on'
 
-        params = {"url": target_url}
+        params = {
+            "url": target_url,
+            "format": format_,
+            "full_page": int(full_page)
+        }
         headers = {"apikey": API_KEY}
 
         try:
@@ -25,7 +32,8 @@ def home():
             response.raise_for_status()
 
             # Save the returned image
-            image_path = os.path.join('static', 'screenshot.png')
+            image_extension = format_ if format_ != 'jpeg' else 'jpg'
+            image_path = os.path.join('static', f'screenshot.{image_extension}')
             with open(image_path, 'wb') as f:
                 f.write(response.content)
 
@@ -35,6 +43,7 @@ def home():
             print(f"Error capturing screenshot: {e}")
 
     return render_template('index.html', screenshot=screenshot_url)
+
 
 if __name__ == '__main__':
     app.run(debug=True)
